@@ -24,7 +24,7 @@ This project focuses on developing a modular Python-based simulation in which a 
 
 ## Current Development Status
 
-**Current Phase: Phase 2 — Virtual Simulation Environment (Completed)**
+**Current Phase: Phase 3 — Occupancy Grid Mapping (Completed)**
 
 ### Implemented
 
@@ -32,6 +32,7 @@ This project focuses on developing a modular Python-based simulation in which a 
 - Centralized application configuration and validation.
 - 2D Pygame simulation environment (`simulation/environment.py`, `simulation/visualization.py`) with visible grid, static obstacles (`simulation/obstacles.py`), robot representation (`simulation/robot.py`), start marker, and goal indicator.
 - Interactive simulation controls: `SPACE` (pause/resume), `R` (reset), and window close button.
+- NumPy-based 2D occupancy grid (`mapping/occupancy_grid.py`) with robot-radius obstacle inflation, boundary clearance, and world/grid coordinate transforms (`mapping/coordinate_transform.py`).
 - Dependency and development-tool configuration.
 - Project documentation and architecture overview.
 - Initial application entry point.
