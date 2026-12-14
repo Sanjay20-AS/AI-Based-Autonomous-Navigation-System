@@ -9,6 +9,7 @@ def _default_colors() -> dict[str, tuple[int, int, int]]:
         "background": (245, 245, 245),
         "grid_line": (210, 210, 210),
         "obstacle": (40, 40, 40),
+        "dynamic_obstacle": (200, 60, 60),
         "robot": (30, 120, 220),
         "goal": (40, 180, 90),
         "path": (230, 140, 30),
@@ -53,6 +54,9 @@ class Settings:
     controller_linear_gain: float = 2.0
     controller_angular_gain: float = 4.0
     collision_step_size: float = 4.0
+    dynamic_obstacle_speed: float = 40.0
+    route_safety_clearance: float = 4.0
+    replan_cooldown_seconds: float = 0.25
     colors: dict[str, tuple[int, int, int]] = field(default_factory=_default_colors)
 
     def __post_init__(self) -> None:
@@ -101,6 +105,9 @@ class Settings:
             ("controller_linear_gain", self.controller_linear_gain),
             ("controller_angular_gain", self.controller_angular_gain),
             ("collision_step_size", self.collision_step_size),
+            ("dynamic_obstacle_speed", self.dynamic_obstacle_speed),
+            ("route_safety_clearance", self.route_safety_clearance),
+            ("replan_cooldown_seconds", self.replan_cooldown_seconds),
         )
         for name, value in positive_fields:
             if value <= 0:

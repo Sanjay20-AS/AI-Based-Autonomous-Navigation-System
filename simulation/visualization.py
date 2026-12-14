@@ -25,17 +25,21 @@ class Renderer:
         paused: bool,
         waypoints: list[tuple[float, float]] | None = None,
         nav_state: str | None = None,
+        dynamic_obstacles: list[Obstacle] | None = None,
+        replan_count: int = 0,
     ) -> None:
         """Draw the complete simulation frame onto the target surface."""
         self._draw_background(surface)
         self._draw_grid(surface)
         self._draw_obstacles(surface, obstacles)
+        if dynamic_obstacles:
+            self._draw_dynamic_obstacles(surface, dynamic_obstacles)
         if waypoints:
             self._draw_path(surface, robot, waypoints)
         self._draw_start_marker(surface)
         self._draw_goal(surface)
         self._draw_robot(surface, robot)
-        self._draw_status(surface, paused, nav_state)
+        self._draw_status(surface, paused, nav_state, replan_count)
 
     def _draw_background(self, surface: pygame.Surface) -> None:
         """Fill the background with the configured color."""
@@ -64,6 +68,19 @@ class Renderer:
                 int(obs.x), int(obs.y), int(obs.width), int(obs.height)
             )
             pygame.draw.rect(surface, obs_color, rect)
+
+    def _draw_dynamic_obstacles(
+        self, surface: pygame.Surface, obstacles: list[Obstacle]
+    ) -> None:
+        """Draw all moving rectangular obstacles."""
+        dyn_color = self.settings.colors.get(
+            "dynamic_obstacle", (200, 60, 60)
+        )
+        for obs in obstacles:
+            rect = pygame.Rect(
+                int(obs.x), int(obs.y), int(obs.width), int(obs.height)
+            )
+            pygame.draw.rect(surface, dyn_color, rect)
 
     def _draw_start_marker(self, surface: pygame.Surface) -> None:
         """Draw a subtle ring marking the robot's starting position."""
@@ -121,13 +138,15 @@ class Renderer:
         surface: pygame.Surface,
         paused: bool,
         nav_state: str | None = None,
+        replan_count: int = 0,
     ) -> None:
         """Draw a simple RUNNING / PAUSED and navigation status indicator."""
         state_suffix = f" | Nav: {nav_state}" if nav_state else ""
+        replan_suffix = f" | Replans: {replan_count}" if replan_count > 0 else ""
         label = (
-            f"PAUSED{state_suffix} (SPACE: Resume | R: Reset)"
+            f"PAUSED{state_suffix}{replan_suffix} (SPACE: Resume | R: Reset)"
             if paused
-            else f"RUNNING{state_suffix} (SPACE: Pause | R: Reset)"
+            else f"RUNNING{state_suffix}{replan_suffix} (SPACE: Pause | R: Reset)"
         )
         color = (180, 50, 50) if paused else (40, 120, 60)
         text_surface = self._font.render(label, True, color)

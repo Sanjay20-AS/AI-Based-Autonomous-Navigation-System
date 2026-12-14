@@ -48,13 +48,18 @@ class OccupancyGrid:
         cls,
         settings: Settings,
         obstacles: list[Obstacle] | None = None,
+        extra_clearance: float = 0.0,
     ) -> "OccupancyGrid":
         """Create an OccupancyGrid from centralized Settings."""
+        if extra_clearance < 0:
+            raise ValueError(
+                f"extra_clearance must be non-negative, got {extra_clearance}."
+            )
         return cls(
             window_width=settings.window_width,
             window_height=settings.window_height,
             cell_size=settings.cell_size,
-            robot_radius=settings.robot_radius,
+            robot_radius=settings.robot_radius + extra_clearance,
             obstacles=obstacles,
         )
 

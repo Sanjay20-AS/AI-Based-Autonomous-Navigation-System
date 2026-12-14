@@ -46,6 +46,7 @@ class PathFollower:
         self.controller = controller
         self.kinematics = kinematics
         self.obstacles = obstacles
+        self.dynamic_obstacles: list[Obstacle] = []
         self.waypoint_tolerance = waypoint_tolerance
         self.collision_step_size = collision_step_size
 
@@ -106,13 +107,21 @@ class PathFollower:
         """Return the unvisited waypoints starting from current_index."""
         return self.waypoints[self.current_index :]
 
+    def set_dynamic_obstacles(self, dynamic_obstacles: list[Obstacle]) -> None:
+        """Update the current dynamic obstacle geometries for collision checks."""
+        self.dynamic_obstacles = dynamic_obstacles
+
     def is_pose_safe(self, x: float, y: float, radius: float) -> bool:
         """Return True if a circular robot at (x, y) is within bounds and free."""
         w = self.transform.window_width
         h = self.transform.window_height
         if x < radius or x > (w - radius) or y < radius or y > (h - radius):
             return False
-        return all(not obs.contains_circle(x, y, radius) for obs in self.obstacles)
+        if any(obs.contains_circle(x, y, radius) for obs in self.obstacles):
+            return False
+        return all(
+            not obs.contains_circle(x, y, radius) for obs in self.dynamic_obstacles
+        )
 
     def _is_segment_safe(
         self,

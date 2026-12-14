@@ -24,17 +24,17 @@ This project focuses on developing a modular Python-based simulation in which a 
 
 ## Current Development Status
 
-**Current Phase: Phase 5 — Autonomous Robot Movement and Control (Completed)**
+**Current Phase: Phase 6 — Dynamic Obstacle Avoidance and Automatic Replanning (Completed)**
 
 ### Implemented
 
 - Modular Python project structure.
 - Centralized application configuration and validation.
-- 2D Pygame simulation environment (`simulation/environment.py`, `simulation/visualization.py`) with visible grid, static obstacles (`simulation/obstacles.py`), robot representation (`simulation/robot.py`), planned path rendering, start marker, and goal indicator.
+- 2D Pygame simulation environment (`simulation/environment.py`, `simulation/visualization.py`) with visible grid, static obstacles (`simulation/obstacles.py`), moving dynamic obstacles (`simulation/dynamic_obstacle.py`, `simulation/dynamic_obstacle_manager.py`), robot representation (`simulation/robot.py`), planned path rendering, start marker, and goal indicator.
 - Interactive simulation controls: `SPACE` (pause/resume), `R` (reset), and window close button.
 - NumPy-based 2D occupancy grid (`mapping/occupancy_grid.py`) with robot-radius obstacle inflation, boundary clearance, and world/grid coordinate transforms (`mapping/coordinate_transform.py`).
 - A* (`planning/astar.py`) and Dijkstra (`planning/dijkstra.py`) path-planning algorithms with Manhattan/Octile heuristics (`planning/heuristics.py`), 4-directional and 8-directional movement, diagonal corner-cutting prevention, and unified `PathPlanner` interface (`planning/path_planner.py`).
-- Differential-drive kinematics (`simulation/kinematics.py`), proportional waypoint-following controller (`control/waypoint_controller.py`), and path follower with swept-motion static collision safety (`control/path_follower.py`).
+- Differential-drive kinematics (`simulation/kinematics.py`), proportional waypoint-following controller (`control/waypoint_controller.py`), path follower with swept-motion static/dynamic collision safety (`control/path_follower.py`), and reactive route blockage monitoring with automatic A* replanning (`control/obstacle_monitor.py`).
 - Dependency and development-tool configuration.
 - Project documentation and architecture overview.
 - Initial application entry point.
