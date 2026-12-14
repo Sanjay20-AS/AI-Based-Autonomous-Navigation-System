@@ -1,5 +1,7 @@
 """Main Pygame simulation environment and event loop."""
 
+import time
+
 import pygame
 
 from config.settings import Settings, get_default_settings
@@ -61,6 +63,7 @@ class SimulationEnvironment:
         self.running: bool = False
         self.paused: bool = False
         self.replan_count: int = 0
+        self.replanning_time_seconds: float = 0.0
         self._replan_cooldown: float = 0.0
         self._plan_initial_path()
 
@@ -91,33 +94,39 @@ class SimulationEnvironment:
 
     def _replan(self) -> bool:
         """Rebuild occupancy grid and replan from current robot position."""
-        self._replan_cooldown = self.settings.replan_cooldown_seconds
-        self.occupancy_grid.build(
-            self.obstacles + self.dynamic_manager.as_obstacles()
-        )
-        start_cell = self.occupancy_grid.transform.world_to_grid(
-            *self.robot.position
-        )
-        goal_cell = self.occupancy_grid.transform.world_to_grid(
-            *self.settings.goal_position
-        )
+        t0 = time.perf_counter()
+        try:
+            self._replan_cooldown = self.settings.replan_cooldown_seconds
+            self.occupancy_grid.build(
+                self.obstacles + self.dynamic_manager.as_obstacles()
+            )
+            start_cell = self.occupancy_grid.transform.world_to_grid(
+                *self.robot.position
+            )
+            goal_cell = self.occupancy_grid.transform.world_to_grid(
+                *self.settings.goal_position
+            )
 
-        if self.occupancy_grid.is_occupied(
-            *start_cell
-        ) or self.occupancy_grid.is_occupied(*goal_cell):
+            if self.occupancy_grid.is_occupied(
+                *start_cell
+            ) or self.occupancy_grid.is_occupied(*goal_cell):
+                self.path_follower.set_path([])
+                return False
+
+            result = self.planner.plan(
+                self.occupancy_grid, start_cell, goal_cell
+            )
+            if result.found:
+                self.path_follower.set_path(
+                    result.path, goal_position=self.settings.goal_position
+                )
+                self.replan_count += 1
+                return True
+
             self.path_follower.set_path([])
             return False
-
-        result = self.planner.plan(self.occupancy_grid, start_cell, goal_cell)
-        if result.found:
-            self.path_follower.set_path(
-                result.path, goal_position=self.settings.goal_position
-            )
-            self.replan_count += 1
-            return True
-
-        self.path_follower.set_path([])
-        return False
+        finally:
+            self.replanning_time_seconds += time.perf_counter() - t0
 
     def toggle_pause(self) -> None:
         """Toggle between paused and running simulation states."""
@@ -131,6 +140,7 @@ class SimulationEnvironment:
             self.dynamic_manager.as_obstacles()
         )
         self.replan_count = 0
+        self.replanning_time_seconds = 0.0
         self._replan_cooldown = 0.0
         self._plan_initial_path()
         self.paused = False

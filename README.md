@@ -24,7 +24,7 @@ This project focuses on developing a modular Python-based simulation in which a 
 
 ## Current Development Status
 
-**Current Phase: Phase 6 — Dynamic Obstacle Avoidance and Automatic Replanning (Completed)**
+**Current Phase: Phase 7 — Testing, Experimentation, and Performance Evaluation (Completed)**
 
 ### Implemented
 
@@ -35,6 +35,7 @@ This project focuses on developing a modular Python-based simulation in which a 
 - NumPy-based 2D occupancy grid (`mapping/occupancy_grid.py`) with robot-radius obstacle inflation, boundary clearance, and world/grid coordinate transforms (`mapping/coordinate_transform.py`).
 - A* (`planning/astar.py`) and Dijkstra (`planning/dijkstra.py`) path-planning algorithms with Manhattan/Octile heuristics (`planning/heuristics.py`), 4-directional and 8-directional movement, diagonal corner-cutting prevention, and unified `PathPlanner` interface (`planning/path_planner.py`).
 - Differential-drive kinematics (`simulation/kinematics.py`), proportional waypoint-following controller (`control/waypoint_controller.py`), path follower with swept-motion static/dynamic collision safety (`control/path_follower.py`), and reactive route blockage monitoring with automatic A* replanning (`control/obstacle_monitor.py`).
+- Evaluation framework (`evaluation/metrics.py`, `evaluation/benchmark.py`, `evaluation/experiment_runner.py`, `evaluation/reporting.py`, `scripts/run_evaluation.py`) for deterministic A* vs Dijkstra benchmarking, 4-scenario navigation trials, CSV export, and Matplotlib charts in `results/`. Note: planning times are machine-dependent and represent simulation-only performance.
 - Dependency and development-tool configuration.
 - Project documentation and architecture overview.
 - Initial application entry point.
