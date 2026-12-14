@@ -23,15 +23,19 @@ class Renderer:
         robot: Robot,
         obstacles: list[Obstacle],
         paused: bool,
+        waypoints: list[tuple[float, float]] | None = None,
+        nav_state: str | None = None,
     ) -> None:
         """Draw the complete simulation frame onto the target surface."""
         self._draw_background(surface)
         self._draw_grid(surface)
         self._draw_obstacles(surface, obstacles)
+        if waypoints:
+            self._draw_path(surface, robot, waypoints)
         self._draw_start_marker(surface)
         self._draw_goal(surface)
         self._draw_robot(surface, robot)
-        self._draw_status(surface, paused)
+        self._draw_status(surface, paused, nav_state)
 
     def _draw_background(self, surface: pygame.Surface) -> None:
         """Fill the background with the configured color."""
@@ -98,12 +102,32 @@ class Renderer:
             2,
         )
 
-    def _draw_status(self, surface: pygame.Surface, paused: bool) -> None:
-        """Draw a simple RUNNING / PAUSED status indicator."""
+    def _draw_path(
+        self,
+        surface: pygame.Surface,
+        robot: Robot,
+        waypoints: list[tuple[float, float]],
+    ) -> None:
+        """Draw the remaining planned waypoint path."""
+        path_color = self.settings.colors.get("path", (230, 140, 30))
+        points = [(int(robot.x), int(robot.y))] + [
+            (int(wx), int(wy)) for wx, wy in waypoints
+        ]
+        if len(points) >= 2:
+            pygame.draw.lines(surface, path_color, False, points, 2)
+
+    def _draw_status(
+        self,
+        surface: pygame.Surface,
+        paused: bool,
+        nav_state: str | None = None,
+    ) -> None:
+        """Draw a simple RUNNING / PAUSED and navigation status indicator."""
+        state_suffix = f" | Nav: {nav_state}" if nav_state else ""
         label = (
-            "PAUSED (SPACE: Resume | R: Reset)"
+            f"PAUSED{state_suffix} (SPACE: Resume | R: Reset)"
             if paused
-            else "RUNNING (SPACE: Pause | R: Reset)"
+            else f"RUNNING{state_suffix} (SPACE: Pause | R: Reset)"
         )
         color = (180, 50, 50) if paused else (40, 120, 60)
         text_surface = self._font.render(label, True, color)

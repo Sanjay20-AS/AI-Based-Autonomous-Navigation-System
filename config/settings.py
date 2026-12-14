@@ -45,6 +45,14 @@ class Settings:
     goal_position: tuple[float, float] = (740.0, 540.0)
     robot_speed: float = 120.0
     robot_radius: float = 10.0
+    wheel_radius: float = 5.0
+    wheel_separation: float = 20.0
+    max_linear_speed: float = 120.0
+    max_angular_speed: float = 3.0
+    waypoint_tolerance: float = 10.0
+    controller_linear_gain: float = 2.0
+    controller_angular_gain: float = 4.0
+    collision_step_size: float = 4.0
     colors: dict[str, tuple[int, int, int]] = field(default_factory=_default_colors)
 
     def __post_init__(self) -> None:
@@ -83,6 +91,20 @@ class Settings:
 
         if self.robot_radius <= 0:
             raise ValueError(f"robot_radius must be positive, got {self.robot_radius}.")
+
+        positive_fields = (
+            ("wheel_radius", self.wheel_radius),
+            ("wheel_separation", self.wheel_separation),
+            ("max_linear_speed", self.max_linear_speed),
+            ("max_angular_speed", self.max_angular_speed),
+            ("waypoint_tolerance", self.waypoint_tolerance),
+            ("controller_linear_gain", self.controller_linear_gain),
+            ("controller_angular_gain", self.controller_angular_gain),
+            ("collision_step_size", self.collision_step_size),
+        )
+        for name, value in positive_fields:
+            if value <= 0:
+                raise ValueError(f"{name} must be positive, got {value}.")
 
         self._validate_point("robot_start", self.robot_start)
         self._validate_point("goal_position", self.goal_position)

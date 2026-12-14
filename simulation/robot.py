@@ -25,6 +25,10 @@ class Robot:
     radius: float
     heading: float = 0.0
     color: tuple[int, int, int] = (30, 120, 220)
+    linear_velocity: float = 0.0
+    angular_velocity: float = 0.0
+    omega_left: float = 0.0
+    omega_right: float = 0.0
     initial_x: float = 0.0
     initial_y: float = 0.0
     initial_heading: float = 0.0
@@ -50,7 +54,11 @@ class Robot:
         return (self.x, self.y)
 
     def reset(self) -> None:
-        """Restore the robot to its initial position and heading."""
+        """Restore the robot to its initial position, heading, and zero velocity."""
         self.x = self.initial_x
         self.y = self.initial_y
         self.heading = self.initial_heading
+        self.linear_velocity = 0.0
+        self.angular_velocity = 0.0
+        self.omega_left = 0.0
+        self.omega_right = 0.0
